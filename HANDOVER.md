@@ -1,5 +1,12 @@
 # Handover — xyz deployer alert bot (Hyperliquid HIP-3)
 
+> ⛔ **Project stopped on 2026-12-18.** The bot ran in production from 2026-06-21 to 2026-12-18
+> (321 alerts published). It has been decommissioned: services stopped, code, database (alert
+> history, not backed up) and system user removed from the VPS, which is now used for other
+> things. The community was notified. The code here is complete; running it again means a fresh
+> deployment (`xyz-bot/deploy/DEPLOY.md`) with a new `.env`. Full handover sheet (French):
+> `REPRISE-PROJET.md`.
+
 > Living document: project status, decisions, technical findings, and open questions.
 > Full spec: `xyz-deployer-bot-SPEC.md`. Status page: `STATUS-PAGE.md`.
 > Operations: `xyz-bot/deploy/OPS.md`. What's next: `ROADMAP.md`.
@@ -92,3 +99,10 @@
 - **2026-06-22** — Status page enriched (tracked-tokens tooltip, formatted OI-cap amounts, absolute
   "Last check", "Running since", header links Telegram + Uptime). **External monitoring** set up on
   BetterStack (public uptime page + VPS-down alert), which closes the autonomy blind spot. 75 tests green.
+- **2026-06-25 → 2026-09-04** — Not logged here at the time (see git history): alerts rendered as logo
+  cards (`sendPhoto`, Geist fonts), status-page pagination, `funding_mult_change` event (💸, via
+  `perpDexs`, 3 API calls/cycle → keep polling ≥ ~4s), `relisted` displayed as "Market unhalted"
+  (trade.xyz wording; maps on-chain to `haltTrading{isHalted:false}`), new logos, fix for duplicate
+  alerts on `send_photo` timeouts. Bot moved to a new OVH VPS on 2026-07-20.
+- **2026-11-09** — Repository made public (prod IP redacted from the docs beforehand).
+- **2026-12-18** — **Project stopped and decommissioned** (see the banner at the top).

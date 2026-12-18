@@ -6,10 +6,10 @@ new markets, halts. **Read-only**: it polls the public Hyperliquid info API, dif
 against the previous snapshot, and posts an alert to a Telegram channel. No transaction
 signing, no trading.
 
-> **Live**
-> - Telegram channel: **XYZ Deployer Alerts** (via `@tradexyz_alerts_bot`)
-> - Public status page: **http://<VPS_IP>:8080/** (`/status.json` for monitoring)
-> - Runs 24/7 on an OVH VPS (systemd).
+> ⛔ **Project stopped (2026-12-18).** The bot ran 24/7 from June to December 2026, posting to the
+> Telegram channel **XYZ Deployer Alerts** (via `@tradexyz_alerts_bot`). It has been decommissioned
+> and is no longer running; the status page is offline. The code is kept here as-is. See
+> `HANDOVER.md` / `REPRISE-PROJET.md`.
 
 ## Why a snapshot diff?
 

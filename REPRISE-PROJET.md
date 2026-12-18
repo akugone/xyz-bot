@@ -1,5 +1,10 @@
 # Fiche de reprise — xyz deployer alert bot (Hyperliquid HIP-3 → Telegram)
 
+> ⛔ **PROJET ARRÊTÉ le 18 décembre 2026.** Le bot ne tourne plus : services arrêtés, puis code, base
+> de données (dont l'historique des 321 alertes, sans sauvegarde) et utilisateur système supprimés du
+> VPS, qui sert maintenant à autre chose. La communauté a été prévenue. Le code reste complet dans ce
+> dépôt : pour relancer le bot, il faut le redéployer de zéro (§2 et §10).
+
 > **À quoi sert ce fichier.** C'est une fiche autonome pour reprendre le projet dans un nouveau
 > compte Claude, sans rien perdre du contexte accumulé. Donne-la telle quelle à Claude (Claude Code
 > ou claude.ai) au début de la première session, avec le dépôt cloné à côté.
@@ -13,8 +18,10 @@
 Je reprends un projet existant : "xyz deployer alert bot", un bot Telegram en Python qui surveille
 la configuration du perp DEX "xyz" (trade.xyz) déployé sur Hyperliquid via HIP-3 et publie chaque
 changement (OI caps, margin mode, levier, nouveaux marchés, delist/relist, growth mode, funding
-multiplier) dans un canal Telegram public. Il tourne en production 24/7 sur un VPS OVH (systemd +
-Postgres local) avec une page de statut publique.
+multiplier) dans un canal Telegram public. Il a tourné en production du 21 juin au 18 décembre 2026
+sur un VPS OVH (systemd + Postgres local), avec une page de statut publique. Il a été ARRÊTÉ et
+retiré du serveur le 18 décembre 2026 : il n'existe plus aucune instance en service. Le relancer
+signifie le redéployer de zéro (xyz-bot/deploy/DEPLOY.md) avec un nouveau .env.
 
 Le dépôt est public : https://github.com/akugone/xyz-bot. Lis d'abord REPRISE-PROJET.md (cette
 fiche), puis xyz-bot/CLAUDE.md, HANDOVER.md et ROADMAP.md. Attention : HANDOVER.md et ROADMAP.md
@@ -36,7 +43,7 @@ Le bot est strictement read-only : aucune signature, aucun ordre de trading.
 | **Cas d'usage phare** | Les traders « snipent » les hausses d'**OI cap** (ex. MRVL après l'annonce d'un partenariat NVDA) |
 | **Principe** | Polling de l'API publique `POST https://api.hyperliquid.xyz/info` (`dex="xyz"`) toutes les 5 s → snapshot par coin → **diff** avec le snapshot précédent (Postgres) → alerte Telegram, **une seule fois par changement** |
 | **Ce que ce n'est PAS** | Pas de lecture de smart contract EVM, pas de signature, pas de trading. Read-only |
-| **Statut** | ✅ **En production** depuis le 21 juin 2026, stable. M1–M5 faits (M5 partiel). Dernière modif de code : 4 sept. 2026 |
+| **Statut** | ⛔ **Arrêté le 18 déc. 2026** après six mois de production stable (du 21 juin au 18 déc., 321 alertes publiées). M1–M5 faits (M5 partiel). Dernière modif de code : 4 sept. 2026 |
 | **Dépôt** | https://github.com/akugone/xyz-bot (**public**, compte GitHub perso `akugone`, 46 commits, tous de toi) |
 
 ### Pourquoi un diff de snapshots ?
@@ -48,11 +55,20 @@ Avantage : c'est indépendant de l'adresse qui signe, donc les changements sign�
 
 ---
 
-## 2. Ce qui tourne en production
+## 2. Ce qui tournait en production (jusqu'au 18 décembre 2026)
+
+> **Démantelé le 18 déc. 2026.** Les services `xyz-bot` et `xyz-bot-web` ont été arrêtés et leurs unités
+> systemd supprimées. Ont aussi été supprimés : `/opt/xyz-bot` (code + `.env`), la base `xyzbot`, les rôles
+> `xyzbot` / `xyzbot_ro` et l'utilisateur système `xyzbot`. Postgres 16 reste installé sur le VPS (vide).
+> Le VPS lui-même est conservé pour d'autres projets (il fait aussi tourner `whale-sonar`, sans lien avec ce bot).
+> Le tableau ci-dessous décrit l'installation telle qu'elle était : c'est la cible à reproduire pour un redéploiement.
+>
+> Historique d'hébergement : un premier VPS (Hostinger) a servi en juin. Le bot a ensuite migré le 20 juillet
+> sur un VPS OVH. L'IP visible dans l'historique git (commit `0c73f67`) est celle du **premier** serveur, plus valable.
 
 | Élément | Détail |
 |---|---|
-| **Serveur** | VPS **OVH**, Ubuntu 24.04. IP volontairement **retirée des docs** (`<VPS_IP>`) avant de rendre le dépôt public. Note-la quelque part en privé |
+| **Serveur** | VPS **OVH**, Ubuntu 24.04. IP volontairement **retirée des docs** (`<VPS_IP>`) avant de rendre le dépôt public |
 | **Accès** | `ssh root@<VPS_IP>`, **clé SSH uniquement** (mot de passe désactivé via `/etc/ssh/sshd_config.d/00-disable-password.conf`) |
 | **Code sur le VPS** | `/opt/xyz-bot` (venv `.venv`, secrets dans `.env` en `chmod 600`), utilisateur système `xyzbot` (nologin) |
 | **Services systemd** | `xyz-bot` (daemon) + `xyz-bot-web` (page de statut), `active` + `enabled`, `Restart=always`, durcis (`NoNewPrivileges`, `ProtectSystem`, `SystemCallFilter`…) |
@@ -63,7 +79,14 @@ Avantage : c'est indépendant de l'adresse qui signe, donc les changements sign�
 | **Monitoring externe** | **BetterStack** interroge `/status.json` → page publique https://xyzbot.betteruptime.com/ + alerte si le VPS tombe |
 | **Déploiement actuel** | Par `rsync` depuis le Mac (option B de `DEPLOY.md`), pas de `git pull` sur le VPS |
 
-### Commande de mise à jour (depuis le Mac, à la racine du dépôt)
+### Pour relancer le bot
+Suivre `xyz-bot/deploy/DEPLOY.md` de bout en bout sur un serveur Ubuntu : paquets, rôles Postgres, utilisateur
+`xyzbot`, code, `.env`, services systemd. Il faut un **nouveau `.env`** : le token Telegram et les mots de passe
+de prod ont été supprimés avec le serveur. Récupère le token dans @BotFather, ou crée un nouveau bot s'il a été
+révoqué. Au premier cycle, le bot refait un seed silencieux : pas de rafale d'alertes. L'historique des alertes
+repart de zéro.
+
+### Commande de mise à jour, une fois redéployé (depuis le Mac, à la racine du dépôt)
 ```bash
 rsync -az --delete --exclude .venv --exclude .env --exclude __pycache__ --exclude .pytest_cache \
   xyz-bot/ root@<VPS_IP>:/opt/xyz-bot/
@@ -192,7 +215,9 @@ Séparateur dans les messages : point médian `·` (pas de tiret cadratin), choi
 
 ---
 
-## 6. Ce qui reste à faire (backlog consolidé)
+## 6. Ce qui restait à faire (backlog consolidé, gelé à l'arrêt du projet)
+
+> Plus rien n'est en cours. Cette liste sert uniquement si le projet est relancé un jour.
 
 ### À trancher avec l'équipe trade.xyz
 - [ ] **Mécanisme de halt** : confirmer que halt/unhalt passe bien par `isDelisted` (cf. §4). Si oui :
@@ -276,28 +301,22 @@ Tests DB : créer une base `xyzbot_test` et définir `TEST_PG_DSN` (sinon ils so
 
 ---
 
-## 10. ⚠️ Checklist avant de quitter iExec (accès à ne pas perdre)
+## 10. Arrêt du projet (18 décembre 2026)
 
-Le code est sauf (dépôt GitHub perso, public). Le risque, ce sont les **accès** :
+**Fait :**
+- [x] Communauté prévenue de l'arrêt (par toi).
+- [x] Services `xyz-bot` + `xyz-bot-web` arrêtés, désactivés, unités systemd supprimées. Page de statut (port 8080) hors ligne.
+- [x] Base `xyzbot` supprimée **sans sauvegarde** (321 alertes du 22 juin au 17 déc. 2026), rôles `xyzbot` / `xyzbot_ro` supprimés.
+- [x] `/opt/xyz-bot` supprimé (code + `.env` de prod) ; utilisateur système `xyzbot` supprimé.
+- [x] VPS conservé pour d'autres usages : Postgres 16 toujours installé (vide), `whale-sonar` et l'utilisateur `ubuntu` intacts.
 
-- [ ] **Clé SSH du VPS.** Le VPS n'accepte que les clés SSH. Si la seule clé autorisée est sur le Mac d'iExec,
-      tu perds l'accès en rendant la machine. → Ajoute la clé publique de ta machine perso dans
-      `/root/.ssh/authorized_keys` sur le VPS **avant** de partir, et teste la connexion.
-- [ ] **Compte OVH** : à quel compte le VPS est-il rattaché, et qui le paie (toi ou iExec) ?
-      S'il est sur un compte iExec, prévoir le transfert ou une migration (`DEPLOY.md` permet de tout
-      redéployer en ~15 min sur un nouveau VPS).
-- [ ] **Bot Telegram** `@tradexyz_alerts_bot` : il appartient au compte Telegram qui l'a créé dans BotFather.
-      Vérifie que c'est ton compte perso. Sinon, transfère la propriété (BotFather → `/mybots` → Transfer ownership).
-- [ ] **Canal « XYZ Deployer Alerts »** : vérifie qui en est propriétaire et ajoute un second admin de confiance
-      (idéalement quelqu'un de trade.xyz).
-- [ ] **BetterStack** (xyzbot.betteruptime.com) : sur quel compte / quelle adresse e-mail ? Si c'est ton e-mail
-      iExec, change l'e-mail du compte ou recrée le moniteur, sinon tu perds les alertes « VPS down ».
-- [ ] **Secrets** : copie le `.env` de prod dans un gestionnaire de mots de passe personnel (token Telegram,
-      mots de passe Postgres, chat ids). Ne le mets ni dans git ni dans cette fiche.
-- [ ] **IP du VPS** : note-la en privé (elle a été retirée des docs publiques).
-- [ ] **Contacts trade.xyz** : garde un moyen de joindre l'équipe pour les questions ouvertes (§6).
-- [ ] **Qui « possède » le projet** : le bot porte le nom trade.xyz et a été fait à leur demande. Mets-toi
-      d'accord avec eux (et avec iExec si c'était sur ton temps de travail) sur qui le maintient après ton départ.
+**Reste à faire de ton côté (hors serveur) :**
+- [ ] **BetterStack** : mettre en pause ou supprimer le moniteur et la page https://xyzbot.betteruptime.com/,
+      sinon il signale le bot « down » en continu.
+- [ ] **Token Telegram** : le révoquer dans @BotFather (`/revoke`), voire supprimer `@tradexyz_alerts_bot` (`/deletebot`).
+      Il traîne encore dans `xyz-bot/.env` sur l'ancien Mac : supprime ce fichier avant de rendre la machine.
+- [ ] **Canal « XYZ Deployer Alerts »** : le laisser en archive, l'épingler avec un message d'arrêt, ou le supprimer.
+- [ ] **Dépôt GitHub** : éventuellement l'archiver (Settings → Archive this repository) pour signaler qu'il n'est plus maintenu.
 
 ---
 
